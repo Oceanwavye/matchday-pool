@@ -335,41 +335,41 @@ function matchCard(m, connectedAddress) {
       }).join('') + '</ul>'
     : '<p class="muted small">No bets yet — be the first.</p>';
   var cmd = cmdBet(m.id, 0, 1000000);
-  return '<article class="card match' + cardCls + '" id="match-' + m.id + '"><div class="match-inner">' +
-    '<div class="match-top"><span class="match-no">Match #' + m.id + '</span>' + statusBadge(m.statusText) + '</div>' +
-    '<div class="scoreboard">' +
-      '<div class="team"><span class="jersey" style="background:' + jerseyColor(m.home) + '">' + esc(teamInitials(m.home)) + '</span><span class="team-name">' + esc(m.home) + '</span><span class="team-sub">Home</span></div>' +
-      '<div class="vs">VS</div>' +
-      '<div class="team"><span class="jersey" style="background:' + jerseyColor(m.away) + '">' + esc(teamInitials(m.away)) + '</span><span class="team-name">' + esc(m.away) + '</span><span class="team-sub">Away</span></div>' +
-    '</div>' +
-    '<p class="match-meta muted">Kickoff ' + kickoffStr +
-    (isOpen && m.kickoff ? ' · <span class="countdown" data-kickoff="' + m.kickoff.getTime() + '">' + countdownText(m.kickoff) + '</span>' : '') +
-    (m.creator ? ' · Creator <span class="addr">' + esc(shortAddr(m.creator)) + '</span>' : '') + '</p>' +
-    '<div class="pot-row"><span class="pot-label">Pot</span><span class="pot-big">' + fmtGnot(m.pot) + ' GNOT</span><span class="pot-bets">' + m.bets.length + (m.bets.length === 1 ? ' bet' : ' bets') + '</span></div>' +
-    '<div class="outcomes">' +
-      outcomeBar('Home win', m.totals.home, m.pot, 'bar-fill-home', win === 'home') +
-      outcomeBar('Draw', m.totals.draw, m.pot, 'bar-fill-draw', win === 'draw') +
-      outcomeBar('Away win', m.totals.away, m.pot, 'bar-fill-away', win === 'away') +
-    '</div>' + betsHtml +
-    '<div class="match-actions">' +
-      '<form class="action-form bet-form" data-match="' + m.id + '">' +
-        pickRadios('outcome') +
-        '<div class="stake-row"><label>Stake (GNOT) <input name="stake" type="number" min="0.000001" step="any" placeholder="0.1" required></label>' +
-        '<button class="btn primary" type="submit"' + (isOpen ? '' : ' disabled') + '>' + (isOpen ? 'Place bet →' : 'Betting closed') + '</button></div>' +
-        '<span class="status" role="status"></span>' +
-        (isOpen ? '' : '<span class="muted small">This match is ' + esc(m.statusText) + ' — no more bets.</span>') +
-      '</form>' +
-      '<form class="action-form settle-form" data-match="' + m.id + '">' +
-        pickRadios('result') +
-        '<div class="stake-row"><button class="btn" type="submit"' + (!isSettled && isCreator ? '' : ' disabled') + '>Settle match</button>' +
-        (isSettled ? '<span class="muted small">Already settled.</span>'
-          : isCreator ? '<span class="muted small">You created this match — you can settle it.</span>'
-          : '<span class="muted small">Only the match creator can settle.</span>') + '</div>' +
-        '<span class="status" role="status"></span>' +
-      '</form>' +
-      '<details class="cli"><summary>Or run it with gnokey</summary><pre><code>' + esc(cmd) + '</code></pre>' +
-      '<button class="btn small" type="button" data-copy-cmd="' + esc(cmd) + '">Copy command</button></details>' +
-    '</div></div></article>';
+  return '<article class="card match' + cardCls + '" id="match-' + m.id + '">' +
+    '<div class="ticket">' +
+      '<div class="ticket-stub"><span class="ticket-no">Match #' + m.id + '</span>' + statusBadge(m.statusText) + '</div>' +
+      '<div class="ticket-main">' +
+        '<div class="teams-big">' + esc(m.home) + '<span class="v">v</span>' + esc(m.away) + '</div>' +
+        '<p class="match-meta muted">Kickoff ' + kickoffStr +
+        (isOpen && m.kickoff ? ' · <span class="countdown" data-kickoff="' + m.kickoff.getTime() + '">' + countdownText(m.kickoff) + '</span>' : '') +
+        (m.creator ? ' · Creator <span class="addr">' + esc(shortAddr(m.creator)) + '</span>' : '') + '</p>' +
+        '<div class="pot-row"><span class="pot-label">Pot</span><span class="pot-big">' + fmtGnot(m.pot) + ' GNOT</span><span class="pot-bets">' + m.bets.length + (m.bets.length === 1 ? ' bet' : ' bets') + '</span></div>' +
+        '<div class="outcomes">' +
+          outcomeBar('Home win', m.totals.home, m.pot, 'bar-fill-home', win === 'home') +
+          outcomeBar('Draw', m.totals.draw, m.pot, 'bar-fill-draw', win === 'draw') +
+          outcomeBar('Away win', m.totals.away, m.pot, 'bar-fill-away', win === 'away') +
+        '</div>' + betsHtml +
+        '<div class="match-actions">' +
+          '<form class="action-form bet-form" data-match="' + m.id + '">' +
+            pickRadios('outcome') +
+            '<div class="stake-row"><label>Stake (GNOT) <input name="stake" type="number" min="0.000001" step="any" placeholder="0.1" required></label>' +
+            '<button class="btn primary" type="submit"' + (isOpen ? '' : ' disabled') + '>' + (isOpen ? 'Place bet →' : 'Betting closed') + '</button></div>' +
+            '<span class="status" role="status"></span>' +
+            (isOpen ? '' : '<span class="muted small">This match is ' + esc(m.statusText) + ' — no more bets.</span>') +
+          '</form>' +
+          '<form class="action-form settle-form" data-match="' + m.id + '">' +
+            pickRadios('result') +
+            '<div class="stake-row"><button class="btn" type="submit"' + (!isSettled && isCreator ? '' : ' disabled') + '>Settle match</button>' +
+            (isSettled ? '<span class="muted small">Already settled.</span>'
+              : isCreator ? '<span class="muted small">You created this match — you can settle it.</span>'
+              : '<span class="muted small">Only the match creator can settle.</span>') + '</div>' +
+            '<span class="status" role="status"></span>' +
+          '</form>' +
+          '<details class="cli"><summary>Or run it with gnokey</summary><pre><code>' + esc(cmd) + '</code></pre>' +
+          '<button class="btn small" type="button" data-copy-cmd="' + esc(cmd) + '">Copy command</button></details>' +
+        '</div>' +
+      '</div>' +
+    '</div></article>';
 }
 
 var lastMatches = [];

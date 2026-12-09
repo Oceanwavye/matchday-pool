@@ -5,34 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matchday Pool — football pools on Gno.land</title>
 <meta name="description" content="Friends stake GNOT on football results. Winners split the pot on-chain. Live on the Gno.land Onyx testnet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <div class="hero-top">
-      <p class="logo">⚽ <span>Matchday Pool</span></p>
-      <p class="network"><span class="pill">● Live on Onyx testnet</span>
-      <a class="realm-link" href="https://onyx.testnets.gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool" target="_blank" rel="noopener">View the realm ↗</a></p>
+    <p class="kicker">Gno.land · Onyx testnet · Gnome Tavern Hackathon</p>
+    <h1><span class="h1-line">MATCHDAY</span><span class="h1-line h1-pool">POOL<span class="ball">⚽</span></span></h1>
+    <p class="tagline">You and your friends stake GNOT on football results. Call it right and the pot is yours — paid out on-chain, no middleman, no bookie.</p>
+    <div class="hero-cta">
+      <a class="btn primary big" href="#create-section">Start a pool →</a>
+      <a class="btn big" href="#matches">See the matches</a>
     </div>
-    <h1>Pick the result.<br><span class="accent">Split the pot.</span></h1>
-    <p class="tagline">You and your friends stake GNOT on football results. Get it right and the pot is yours — paid out on-chain, no middleman, no bookie.</p>
     <div class="stats" id="live-stats">
       <div class="stat"><span class="stat-num" id="stat-pot">—</span><span class="stat-label">Total in play</span></div>
       <div class="stat"><span class="stat-num" id="stat-open">—</span><span class="stat-label">Open matches</span></div>
       <div class="stat"><span class="stat-num" id="stat-bets">—</span><span class="stat-label">Bets placed</span></div>
     </div>
   </div>
-  <div class="hero-strip" aria-hidden="true"></div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>STAKE GNOT ✦ SPLIT THE POT ✦ NO MIDDLEMAN ✦ WINNERS TAKE ALL ✦ STAKE GNOT ✦ SPLIT THE POT ✦ NO MIDDLEMAN ✦ WINNERS TAKE ALL ✦&nbsp;</span><span>STAKE GNOT ✦ SPLIT THE POT ✦ NO MIDDLEMAN ✦ WINNERS TAKE ALL ✦ STAKE GNOT ✦ SPLIT THE POT ✦ NO MIDDLEMAN ✦ WINNERS TAKE ALL ✦&nbsp;</span></div></div>
 </header>
 
 <main class="wrap">
 
   <section class="how" aria-label="How it works">
-    <div class="step"><span class="step-num">1</span><h2>Create a match</h2><p>Anyone picks two teams and a kickoff time. The creator settles it.</p></div>
-    <div class="step"><span class="step-num">2</span><h2>Friends stake GNOT</h2><p>Everyone bets on home win, draw or away win. The pot grows live.</p></div>
-    <div class="step"><span class="step-num">3</span><h2>Winners split the pot</h2><p>Right call? You take your share, pro-rata by stake. Nobody right? Everyone is refunded.</p></div>
+    <div class="step"><span class="step-num">01</span><h2>Create a match</h2><p>Anyone picks two teams and a kickoff time. The creator settles it.</p></div>
+    <div class="step"><span class="step-num">02</span><h2>Friends stake GNOT</h2><p>Everyone bets on home win, draw or away win. The pot grows live.</p></div>
+    <div class="step"><span class="step-num">03</span><h2>Winners split the pot</h2><p>Right call? You take your share, pro-rata by stake. Nobody right? Everyone is refunded.</p></div>
   </section>
 
   <section class="wallet card" id="wallet-section" aria-label="Wallet">
