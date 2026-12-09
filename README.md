@@ -7,7 +7,7 @@ Built for the **Gnome Tavern Hackathon** (Gno.land, DoraHacks). Live on the Gno.
 ## Live links
 
 - **Realm (on-chain):** https://onyx.testnets.gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool
-- **Web app:** _to be added once hosted — static page in `frontend/`, no build step_
+- **Web app:** https://oceanwavye.github.io/matchday-pool/ — static page in `frontend/`, no build step, hosted on GitHub Pages
 
 ## How it works
 
