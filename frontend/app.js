@@ -265,70 +265,142 @@ function cmdSettle(matchId, result) {
 
 var TEAM_RE = /^[A-Za-z0-9 \-\.'&]{1,40}$/;
 
+var JERSEY_COLORS = ['#16a34a', '#2563eb', '#dc2626', '#7c3aed', '#ea580c', '#0891b2', '#db2777', '#65a30d'];
+
+function jerseyColor(name) {
+  var h = 0;
+  for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return JERSEY_COLORS[h % JERSEY_COLORS.length];
+}
+
+function teamInitials(name) {
+  var parts = String(name).trim().split(/\s+/);
+  if (parts.length > 1) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  return String(name).slice(0, 3).toUpperCase();
+}
+
+function countdownText(kickoff) {
+  if (!kickoff) return '';
+  var diff = kickoff.getTime() - Date.now();
+  if (diff <= 0) return 'Kickoff passed';
+  var mins = Math.floor(diff / 60000);
+  var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  if (d > 0) return 'Kicks off in ' + d + 'd ' + h + 'h';
+  if (h > 0) return 'Kicks off in ' + h + 'h ' + m + 'm';
+  return 'Kicks off in ' + m + 'm';
+}
+
+function updateCountdowns() {
+  document.querySelectorAll('.countdown').forEach(function (el) {
+    var k = new Date(+el.dataset.kickoff);
+    el.textContent = countdownText(k);
+  });
+}
+
 function statusBadge(statusText) {
   var cls = statusText.indexOf('settled') === 0 ? 'settled'
     : statusText === 'closed' ? 'closed' : 'open';
   return '<span class="badge ' + cls + '">' + esc(statusText) + '</span>';
 }
 
-function outcomeBar(label, ugnot, pot) {
+function outcomeBar(label, ugnot, pot, cls, winning) {
   var pct = pot > 0 ? Math.round((ugnot / pot) * 100) : 0;
-  return '<div class="outcome-row"><span>' + label + '</span>' +
-    '<span class="bar"><span style="width:' + pct + '%"></span></span>' +
+  return '<div class="outcome-row' + (winning ? ' winning' : '') + '"><span>' + label + '</span>' +
+    '<span class="bar"><span class="' + cls + '" style="width:' + pct + '%"></span></span>' +
     '<span class="amt">' + fmtGnot(ugnot) + ' GNOT <span class="pct">(' + pct + '%)</span></span></div>';
+}
+
+function pickRadios(name) {
+  return '<div class="pick" role="radiogroup" aria-label="Pick an outcome">' +
+    '<label class="pick-opt"><input type="radio" name="' + name + '" value="0" checked><span>Home win</span></label>' +
+    '<label class="pick-opt"><input type="radio" name="' + name + '" value="1"><span>Draw</span></label>' +
+    '<label class="pick-opt"><input type="radio" name="' + name + '" value="2"><span>Away win</span></label></div>';
 }
 
 function matchCard(m, connectedAddress) {
   var kickoffStr = m.kickoff
-    ? m.kickoff.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + ' (' + esc(m.kickoffText || '') + ')'
+    ? m.kickoff.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
     : esc(m.kickoffText || '—');
   var isOpen = m.statusText === 'open';
+  var isSettled = m.statusText.indexOf('settled') === 0;
+  var cardCls = isSettled ? ' settled-card' : (m.statusText === 'closed' ? ' closed-card' : '');
   var isCreator = connectedAddress && m.creator && connectedAddress === m.creator;
+  var win = isSettled && m.statusText.indexOf('home win') !== -1 ? 'home'
+    : isSettled && m.statusText.indexOf('draw') !== -1 ? 'draw'
+    : isSettled && m.statusText.indexOf('away win') !== -1 ? 'away' : null;
   var betsHtml = m.bets.length
     ? '<ul class="bets">' + m.bets.map(function (b) {
         return '<li><span class="addr">' + esc(shortAddr(b.bettor)) + '</span> — ' + esc(b.outcome) +
           ' — ' + fmtGnot(b.amount) + ' GNOT <span class="raw">(' + fmtUgnot(b.amount) + ')</span></li>';
       }).join('') + '</ul>'
-    : '<p class="muted small">No bets yet.</p>';
+    : '<p class="muted small">No bets yet — be the first.</p>';
   var cmd = cmdBet(m.id, 0, 1000000);
-  return '<article class="card match" id="match-' + m.id + '">' +
-    '<div class="match-head"><h3 class="match-teams">' + esc(m.home) + ' vs ' + esc(m.away) + '</h3>' + statusBadge(m.statusText) + '</div>' +
-    '<p class="match-meta muted">Match #' + m.id + ' · Kickoff ' + kickoffStr +
+  return '<article class="card match' + cardCls + '" id="match-' + m.id + '"><div class="match-inner">' +
+    '<div class="match-top"><span class="match-no">Match #' + m.id + '</span>' + statusBadge(m.statusText) + '</div>' +
+    '<div class="scoreboard">' +
+      '<div class="team"><span class="jersey" style="background:' + jerseyColor(m.home) + '">' + esc(teamInitials(m.home)) + '</span><span class="team-name">' + esc(m.home) + '</span><span class="team-sub">Home</span></div>' +
+      '<div class="vs">VS</div>' +
+      '<div class="team"><span class="jersey" style="background:' + jerseyColor(m.away) + '">' + esc(teamInitials(m.away)) + '</span><span class="team-name">' + esc(m.away) + '</span><span class="team-sub">Away</span></div>' +
+    '</div>' +
+    '<p class="match-meta muted">Kickoff ' + kickoffStr +
+    (isOpen && m.kickoff ? ' · <span class="countdown" data-kickoff="' + m.kickoff.getTime() + '">' + countdownText(m.kickoff) + '</span>' : '') +
     (m.creator ? ' · Creator <span class="addr">' + esc(shortAddr(m.creator)) + '</span>' : '') + '</p>' +
-    '<p class="pot">Pot: <strong>' + fmtGnot(m.pot) + ' GNOT</strong> <span class="raw">(' + fmtUgnot(m.pot) + ')</span></p>' +
+    '<div class="pot-row"><span class="pot-label">Pot</span><span class="pot-big">' + fmtGnot(m.pot) + ' GNOT</span><span class="pot-bets">' + m.bets.length + (m.bets.length === 1 ? ' bet' : ' bets') + '</span></div>' +
     '<div class="outcomes">' +
-      outcomeBar('Home win', m.totals.home, m.pot) +
-      outcomeBar('Draw', m.totals.draw, m.pot) +
-      outcomeBar('Away win', m.totals.away, m.pot) +
+      outcomeBar('Home win', m.totals.home, m.pot, 'bar-fill-home', win === 'home') +
+      outcomeBar('Draw', m.totals.draw, m.pot, 'bar-fill-draw', win === 'draw') +
+      outcomeBar('Away win', m.totals.away, m.pot, 'bar-fill-away', win === 'away') +
     '</div>' + betsHtml +
     '<div class="match-actions">' +
       '<form class="action-form bet-form" data-match="' + m.id + '">' +
-        '<label>Outcome <select name="outcome"><option value="0">Home win</option><option value="1">Draw</option><option value="2">Away win</option></select></label>' +
-        '<label>Stake (GNOT) <input name="stake" type="number" min="0.000001" step="any" placeholder="0.1" required></label>' +
-        '<button class="btn primary" type="submit"' + (isOpen ? '' : ' disabled') + '>Place bet</button>' +
+        pickRadios('outcome') +
+        '<div class="stake-row"><label>Stake (GNOT) <input name="stake" type="number" min="0.000001" step="any" placeholder="0.1" required></label>' +
+        '<button class="btn primary" type="submit"' + (isOpen ? '' : ' disabled') + '>' + (isOpen ? 'Place bet →' : 'Betting closed') + '</button></div>' +
         '<span class="status" role="status"></span>' +
+        (isOpen ? '' : '<span class="muted small">This match is ' + esc(m.statusText) + ' — no more bets.</span>') +
       '</form>' +
       '<form class="action-form settle-form" data-match="' + m.id + '">' +
-        '<label>Final result <select name="result"><option value="0">Home win</option><option value="1">Draw</option><option value="2">Away win</option></select></label>' +
-        '<button class="btn" type="submit"' + (m.statusText !== 'settled' && isCreator ? '' : ' disabled') + '>Settle match</button>' +
-        '<span class="status" role="status"></span>' +
-        (m.statusText === 'settled' ? '<span class="muted small">Already settled.</span>'
+        pickRadios('result') +
+        '<div class="stake-row"><button class="btn" type="submit"' + (!isSettled && isCreator ? '' : ' disabled') + '>Settle match</button>' +
+        (isSettled ? '<span class="muted small">Already settled.</span>'
           : isCreator ? '<span class="muted small">You created this match — you can settle it.</span>'
-          : '<span class="muted small">Only the match creator can settle.</span>') +
+          : '<span class="muted small">Only the match creator can settle.</span>') + '</div>' +
+        '<span class="status" role="status"></span>' +
       '</form>' +
       '<details class="cli"><summary>Or run it with gnokey</summary><pre><code>' + esc(cmd) + '</code></pre>' +
       '<button class="btn small" type="button" data-copy-cmd="' + esc(cmd) + '">Copy command</button></details>' +
-    '</div></article>';
+    '</div></div></article>';
 }
 
+var lastMatches = [];
+var currentFilter = 'all';
+
 function renderMatches(matches) {
+  lastMatches = matches;
+  var potEl = document.getElementById('stat-pot');
+  var openEl = document.getElementById('stat-open');
+  var betsEl = document.getElementById('stat-bets');
+  if (potEl) {
+    var totalPot = matches.reduce(function (s, m) { return s + m.pot; }, 0);
+    var openCount = matches.filter(function (m) { return m.statusText === 'open'; }).length;
+    var totalBets = matches.reduce(function (s, m) { return s + m.bets.length; }, 0);
+    potEl.textContent = fmtGnot(totalPot) + ' GNOT';
+    openEl.textContent = openCount;
+    betsEl.textContent = totalBets;
+  }
+  var shown = currentFilter === 'all' ? matches
+    : currentFilter === 'open' ? matches.filter(function (m) { return m.statusText === 'open'; })
+    : matches.filter(function (m) { return m.statusText.indexOf('settled') === 0; });
   var box = document.getElementById('matches');
-  if (!matches.length) {
-    box.innerHTML = '<p class="muted">No matches yet — create the first one below.</p>';
+  if (!shown.length) {
+    box.innerHTML = matches.length
+      ? '<p class="muted">No matches in this view yet.</p>'
+      : '<p class="muted">No matches yet — create the first one below.</p>';
     return;
   }
-  box.innerHTML = matches.map(function (m) { return matchCard(m, wallet.address); }).join('');
-  wireMatchForms(matches);
+  box.innerHTML = shown.map(function (m) { return matchCard(m, wallet.address); }).join('');
+  wireMatchForms(shown);
+  updateCountdowns();
 }
 
 function setStatus(el, text, kind) {
@@ -353,7 +425,8 @@ function wireMatchForms(matches) {
       var statusEl = form.querySelector('.status');
       var btn = form.querySelector('button[type="submit"]');
       var matchId = +form.dataset.match;
-      var outcome = +form.querySelector('[name="outcome"]').value;
+      var picked = form.querySelector('[name="outcome"]:checked');
+      var outcome = picked ? +picked.value : 0;
       var stakeUgnot;
       try { stakeUgnot = gnotToUgnot(form.querySelector('[name="stake"]').value); }
       catch (e) { setStatus(statusEl, e.message, 'err'); return; }
@@ -374,7 +447,8 @@ function wireMatchForms(matches) {
       var statusEl = form.querySelector('.status');
       var btn = form.querySelector('button[type="submit"]');
       var matchId = +form.dataset.match;
-      var result = +form.querySelector('[name="result"]').value;
+      var picked = form.querySelector('[name="result"]:checked');
+      var result = picked ? +picked.value : 0;
       setStatus(statusEl, 'Waiting for Adena…', '');
       btn.disabled = true;
       try {
@@ -474,6 +548,16 @@ function init() {
   });
 
   document.getElementById('refresh-btn').addEventListener('click', refreshMatches);
+
+  document.querySelectorAll('.filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderMatches(lastMatches);
+    });
+  });
+  setInterval(updateCountdowns, 30000);
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
