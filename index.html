@@ -8,23 +8,37 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="site-header">
+
+<header class="hero">
   <div class="wrap">
-    <h1>⚽ Matchday Pool</h1>
-    <p class="tagline">Friends stake GNOT on football results. Winners split the pot — on-chain, no middleman.</p>
-    <p class="network">
-      <span class="pill">Onyx testnet · chain <code>onyx-1</code></span>
-      <a class="realm-link" href="https://onyx.testnets.gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool" target="_blank" rel="noopener">View the realm ↗</a>
-    </p>
+    <div class="hero-top">
+      <p class="logo">⚽ <span>Matchday Pool</span></p>
+      <p class="network"><span class="pill">● Live on Onyx testnet</span>
+      <a class="realm-link" href="https://onyx.testnets.gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool" target="_blank" rel="noopener">View the realm ↗</a></p>
+    </div>
+    <h1>Pick the result.<br><span class="accent">Split the pot.</span></h1>
+    <p class="tagline">You and your friends stake GNOT on football results. Get it right and the pot is yours — paid out on-chain, no middleman, no bookie.</p>
+    <div class="stats" id="live-stats">
+      <div class="stat"><span class="stat-num" id="stat-pot">—</span><span class="stat-label">Total in play</span></div>
+      <div class="stat"><span class="stat-num" id="stat-open">—</span><span class="stat-label">Open matches</span></div>
+      <div class="stat"><span class="stat-num" id="stat-bets">—</span><span class="stat-label">Bets placed</span></div>
+    </div>
   </div>
+  <div class="hero-strip" aria-hidden="true"></div>
 </header>
 
 <main class="wrap">
 
+  <section class="how" aria-label="How it works">
+    <div class="step"><span class="step-num">1</span><h2>Create a match</h2><p>Anyone picks two teams and a kickoff time. The creator settles it.</p></div>
+    <div class="step"><span class="step-num">2</span><h2>Friends stake GNOT</h2><p>Everyone bets on home win, draw or away win. The pot grows live.</p></div>
+    <div class="step"><span class="step-num">3</span><h2>Winners split the pot</h2><p>Right call? You take your share, pro-rata by stake. Nobody right? Everyone is refunded.</p></div>
+  </section>
+
   <section class="wallet card" id="wallet-section" aria-label="Wallet">
     <div class="wallet-row">
       <div>
-        <h2>Wallet</h2>
+        <h2>Your wallet</h2>
         <p id="wallet-status" class="muted">Not connected. Connect Adena to create matches, bet and settle from this page.</p>
       </div>
       <div class="wallet-actions">
@@ -39,8 +53,13 @@
   <section class="toolbar">
     <h2>Matches</h2>
     <div class="toolbar-actions">
+      <div class="filters" role="group" aria-label="Filter matches">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="open">Open</button>
+        <button type="button" class="filter-btn" data-filter="settled">Settled</button>
+      </div>
       <span id="refresh-note" class="muted small"></span>
-      <button id="refresh-btn" class="btn" type="button">Refresh</button>
+      <button id="refresh-btn" class="btn" type="button">↻ Refresh</button>
     </div>
   </section>
   <p id="load-error" class="error" hidden></p>
@@ -48,21 +67,25 @@
     <p class="muted">Loading live matches from the testnet…</p>
   </div>
 
-  <section class="card" id="create-section">
-    <h2>Create a match</h2>
-    <p class="muted">Anyone can create a match. The creator is the only one who can settle it.</p>
+  <section class="card create-card" id="create-section">
+    <div class="create-head">
+      <h2>Start a new pool</h2>
+      <p class="muted">Pick the teams, set the kickoff, and share the link with your friends.</p>
+    </div>
     <form id="create-form">
-      <label>Home team
-        <input id="create-home" type="text" maxlength="40" placeholder="Arsenal" required>
-      </label>
-      <label>Away team
-        <input id="create-away" type="text" maxlength="40" placeholder="Chelsea" required>
-      </label>
-      <label>Kickoff (your local time)
-        <input id="create-kickoff" type="datetime-local" required>
-      </label>
+      <div class="create-grid">
+        <label>Home team
+          <input id="create-home" type="text" maxlength="40" placeholder="Arsenal" required>
+        </label>
+        <label>Away team
+          <input id="create-away" type="text" maxlength="40" placeholder="Chelsea" required>
+        </label>
+        <label>Kickoff (your local time)
+          <input id="create-kickoff" type="datetime-local" required>
+        </label>
+      </div>
       <p class="hint">Team names: letters, numbers, spaces and <code>- . ' &amp;</code> only, max 40 characters. Kickoff must be in the future.</p>
-      <button class="btn primary" type="submit" id="create-btn">Create match</button>
+      <button class="btn primary big" type="submit" id="create-btn">Create match →</button>
       <span id="create-status" class="status" role="status"></span>
     </form>
     <details class="cli">
