@@ -268,6 +268,7 @@ h2 { margin: 0 0 8px; font-size: 1.25rem; }
 }
 .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
 .btn.primary:hover:not(:disabled) { background: var(--green-dark); }
+.btn.primary:disabled { background: #ece9f2; border-color: #e2ddf0; color: #9a93ad; }
 .btn.big { font-size: 1.05rem; padding: 13px 22px; justify-self: start; }
 .btn.small { padding: 6px 12px; font-size: 0.85rem; }
 
