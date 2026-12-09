@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchday Pool — football pools on Gno.land</title>
+<meta name="description" content="Friends stake GNOT on football results. Winners split the pot on-chain. Live on the Gno.land Onyx testnet.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>⚽ Matchday Pool</h1>
+    <p class="tagline">Friends stake GNOT on football results. Winners split the pot — on-chain, no middleman.</p>
+    <p class="network">
+      <span class="pill">Onyx testnet · chain <code>onyx-1</code></span>
+      <a class="realm-link" href="https://onyx.testnets.gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool" target="_blank" rel="noopener">View the realm ↗</a>
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="wallet card" id="wallet-section" aria-label="Wallet">
+    <div class="wallet-row">
+      <div>
+        <h2>Wallet</h2>
+        <p id="wallet-status" class="muted">Not connected. Connect Adena to create matches, bet and settle from this page.</p>
+      </div>
+      <div class="wallet-actions">
+        <button id="connect-btn" class="btn primary" type="button">Connect Adena</button>
+        <button id="disconnect-btn" class="btn" type="button" hidden>Disconnect</button>
+      </div>
+    </div>
+    <p id="wallet-detail" class="muted small" hidden></p>
+    <p id="wallet-error" class="error" hidden></p>
+  </section>
+
+  <section class="toolbar">
+    <h2>Matches</h2>
+    <div class="toolbar-actions">
+      <span id="refresh-note" class="muted small"></span>
+      <button id="refresh-btn" class="btn" type="button">Refresh</button>
+    </div>
+  </section>
+  <p id="load-error" class="error" hidden></p>
+  <div id="matches" class="matches" aria-live="polite">
+    <p class="muted">Loading live matches from the testnet…</p>
+  </div>
+
+  <section class="card" id="create-section">
+    <h2>Create a match</h2>
+    <p class="muted">Anyone can create a match. The creator is the only one who can settle it.</p>
+    <form id="create-form">
+      <label>Home team
+        <input id="create-home" type="text" maxlength="40" placeholder="Arsenal" required>
+      </label>
+      <label>Away team
+        <input id="create-away" type="text" maxlength="40" placeholder="Chelsea" required>
+      </label>
+      <label>Kickoff (your local time)
+        <input id="create-kickoff" type="datetime-local" required>
+      </label>
+      <p class="hint">Team names: letters, numbers, spaces and <code>- . ' &amp;</code> only, max 40 characters. Kickoff must be in the future.</p>
+      <button class="btn primary" type="submit" id="create-btn">Create match</button>
+      <span id="create-status" class="status" role="status"></span>
+    </form>
+    <details class="cli">
+      <summary>Or run it with gnokey (no wallet needed)</summary>
+      <pre><code id="create-cmd"></code></pre>
+      <button class="btn small" type="button" data-copy="create-cmd">Copy command</button>
+    </details>
+  </section>
+
+  <section class="card note">
+    <h2>How settlement works — honestly</h2>
+    <p>There is no oracle yet. The match creator reports the final result, so v1 pools are between friends who trust the creator to settle honestly. If nobody picked the winning outcome, every bettor is refunded their stake in full. Integer-division dust (a few ugnot at most) stays in the realm.</p>
+    <p>Testnet only: GNOT here has no real-world value. 1 GNOT = 1,000,000 ugnot. Get test GNOT from the <a href="https://faucet.gno.land/" target="_blank" rel="noopener">Gno.land faucet</a> (Onyx).</p>
+  </section>
+
+</main>
+
+<footer class="wrap muted small">
+  <p>Matchday Pool · Gnome Tavern Hackathon · Realm
+    <code>gno.land/r/g1clssatltfvu0f89nnfdhq4qygrg0jrc0zfem7m/matchdaypool</code>
+    · Deploy tx <code>FG7qNYD4W+dkdOiqLwuVi7z96cJlAn75KTMYcxOryOs=</code></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
